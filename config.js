@@ -12,5 +12,5 @@ var APP_TOKEN = "";
 // 生徒が採点するたびに、先生のスプレッドシート「小論文ログ」に記録が残ります。手順は teacher/README.txt。
 // GAS_URL は Apps Script のウェブアプリのURL（末尾 /exec）、GAS_TOKEN は Apps Script の APP_TOKEN と同じ合言葉。
 // 空のままなら記録はしません（アプリはそのまま使えます）。
-var GAS_URL = "";
-var GAS_TOKEN = "";
+var GAS_URL = "https://script.google.com/macros/s/AKfycbwoFBy0ZVJpZAJYfo-kKVJZK6nD18KruRAtV2cBpWN7OnQwlyNRHDfyjZarToUv-P7L/exec";
+var GAS_TOKEN = "otsu2026kogen";
