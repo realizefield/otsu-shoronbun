@@ -517,9 +517,20 @@ function logGas(t,rec){
     breakdown:(r.breakdown||[]).map(function(b){return b.score}),hyouka:r.hyouka,
     fixes:(r.fixes||[]).map(function(f){return f.original+" → "+f.revised}).join("\n"),advice:(r.advice||[]).join("\n"),essay:rec.essay});
 }
-function callAI(mode,t,essay){
-  if(!apiUrl()&&gasUrl())return gasPost({action:mode,theme:t.title,prompt:t.prompt,note:limNote(t),essay:essay}).then(function(d){
+function gasAI(mode,t,essay){
+  return gasPost({action:mode,theme:t.title,prompt:t.prompt,note:limNote(t),essay:essay}).then(function(d){
     return d&&d.ok&&d.result?{mode:mode,result:d.result}:{error:(d&&d.error)||"エラーが起きました"}});
+}
+// いつものAI（gamba-api）でうまくいかないときは、先生のApps Script（予備のAI採点）で採点する
+function callAI(mode,t,essay){
+  if(!apiUrl()&&gasUrl())return gasAI(mode,t,essay);
+  return mainAI(mode,t,essay).then(function(d){
+    if(d&&!d.error&&d.result&&!d.result.simple)return d;
+    if(!gasUrl())return d;
+    return gasAI(mode,t,essay).then(function(g){return g&&!g.error?g:(d||g)});
+  },function(){return gasUrl()?gasAI(mode,t,essay):{error:"エラーが起きました"}});
+}
+function mainAI(mode,t,essay){
   var url=apiUrl();
   if(mode==="grade"){
     return Promise.all([chatAsk(url,OTSU_SYS,gradeQ(t,essay)),chatAsk(url,OTSU_SYS,modelQ(t,essay))]).then(function(x){
